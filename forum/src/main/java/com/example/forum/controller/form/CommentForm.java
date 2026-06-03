@@ -6,8 +6,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CommentForm {
-
-    private int id;
-    private String comment;
-    private int contentId;
+    private Integer reportId;
+    private String content;
 }

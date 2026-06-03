@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 public class ReportForm {
 
-    private int id;
+    private Integer id;
     private String content;
 }
 

@@ -11,13 +11,13 @@ import lombok.Setter;
 public class Comment {
 
     @Id
-    @Column
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
 
-    @Column
-    private String comment;
+    private String content;
 
-    @Column
-    private int contentId;
+    @ManyToOne
+    @JoinColumn(name = "report_id")
+    private Report report;
+
 }

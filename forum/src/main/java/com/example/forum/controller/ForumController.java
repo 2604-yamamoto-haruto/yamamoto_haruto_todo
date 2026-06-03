@@ -2,6 +2,10 @@ package com.example.forum.controller;
 
 import com.example.forum.controller.form.CommentForm;
 import com.example.forum.controller.form.ReportForm;
+import com.example.forum.repository.CommentRepository;
+import com.example.forum.repository.ReportRepository;
+import com.example.forum.repository.entity.Comment;
+import com.example.forum.repository.entity.Report;
 import com.example.forum.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -13,8 +17,34 @@ import java.util.List;
 @Controller
 public class ForumController {
     @Autowired
-    ReportService reportService;
+    private ReportService reportService;
+    @Autowired
+    private CommentRepository commentRepository;
+    @Autowired
+    private ReportRepository reportRepository;
 
+
+    @PostMapping("/comment/add")
+    public ModelAndView addComment(@ModelAttribute CommentForm commentForm){
+
+        if (commentForm.getReportId() == null || commentForm.getContent() == null){
+            return new ModelAndView("redirect:/");
+        }
+
+        Report report = reportRepository.findById(commentForm.getReportId()).orElse(null);
+
+        if(report == null){
+            return new ModelAndView();
+        }
+
+        Comment comment = new Comment();
+        comment.setContent(commentForm.getContent());
+        comment.setReport(report);
+
+        commentRepository.save(comment);
+
+        return new ModelAndView("redirect:/");
+    }
     /*
      * 投稿内容表示処理
      */
@@ -23,12 +53,12 @@ public class ForumController {
         ModelAndView mav = new ModelAndView();
         // 投稿を全件取得
         List<ReportForm> contentData = reportService.findAllReport();
-        List<CommentForm> commentData = reportService.findAllComment();
+        List<Report> report = reportRepository.findAllWithComments();
         // 画面遷移先を指定
         mav.setViewName("/top");
         // 投稿データオブジェクトを保管
         mav.addObject("contents", contentData);
-        mav.addObject("comment", commentData);
+        mav.addObject("report", report);
         return mav;
     }
 
@@ -89,16 +119,4 @@ public class ForumController {
         // rootへリダイレクト
         return new ModelAndView("redirect:/");
     }
-
-    /*
-    *コメント機能
-    */
-    @PostMapping("/addComment")
-    public ModelAndView addComment(@ModelAttribute("formModel") CommentForm commentForm){
-        // 投稿をテーブルに格納
-        ReportService.saveComment(commentForm);
-        // rootへリダイレクト
-        return new ModelAndView("redirect:/");
-    }
-
 }

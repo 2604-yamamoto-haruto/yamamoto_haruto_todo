@@ -14,41 +14,40 @@
         <button class="new-button" type="button">新規投稿</button>
     </a>
     <div class="message-icon" th:each="content : ${contents}">
-        <div>
-            ID : <span th:text="${content.id}"/>
-        </div>
-        <div class="text">
-            投稿 : <span th:text="${content.content}"/>
-        </div>
-        <div class="button-container">
-            <div class="delete-button">
-                <form th:action="@{/delete/{id}(id=${content.id})}" th:method="delete">
-                    <input type="submit" value="削除">
-                </form>
+            <div>
+                ID : <span th:text="${content.id}"/>
             </div>
-            <div class="edit-button">
-                <a th:href="@{/edit/{id}(id=${content.id})}">
-                    <input type="button" value="編集">
-                </a>
+            <div class="text">
+                投稿 : <span th:text="${content.content}"/>
             </div>
-            <div class="comment" >
-                <form method="post" action="/addComment" th:object="${formModel}">
-                    <div class="form-area">
-                        <label>コメント</label>
-                        <textarea class="tweet-box" th:field="*{comment}" size="20" maxlength="200" /></textarea><br/>
-                        <input type="submit" value="投稿" />
-                    </div>
-                </form>
-                <div th:if="${content.id eq comment.commentId}" th:each="comment : ${comment}">
-                    <div>
-                        コメント : <span th:text="${comment.comment}"/>
-                    </div>
+            <div class="button-container">
+                <div class="delete-button">
+                    <form th:action="@{/delete/{id}(id=${content.id})}" th:method="delete">
+                        <input type="submit" value="削除">
+                    </form>
+                </div>
+                <div class="edit-button">
+                    <a th:href="@{/edit/{id}(id=${content.id})}">
+                        <input type="button" value="編集">
+                    </a>
+                </div>
+            </div>
+        <div class="comments">
+            <form th:action="@{/comment/add}" method="post">
+                <input type="hidden" name="reportId" th:value="${content.id}">
+                <input type="text" name="content" placeholder="コメント">
+                <button type="submit">送信</button>
+            </form>
+            <div th:each="report : ${report}">
+            <div th:if="${report != null && report.comments != null}" th:each="comment : ${report.comments}">
+                <div th:if="${content.id == report.id}">
+                    <p th:text="${comment.content}"></p>
+                    <br>
                 </div>
             </div>
         </div>
+        </div>
     </div>
-
-</div>
 </div>
 </body>
 </html>
