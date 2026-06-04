@@ -17,7 +17,7 @@ public class Comment {
     private String content;
 
     @ManyToOne
-    @JoinColumn(name = "report_id")
+    @JoinColumn(name = "report_id", updatable = false)
     private Report report;
 
 }

@@ -11,6 +11,6 @@ import java.util.List;
 public interface ReportRepository extends JpaRepository<Report, Integer>{
     public List<Report> findAllByOrderByIdDesc();
     @Query(value = "select r FROM Report r left JOIN  fetch r.comments")
-    List<Report> findAllWithComments();
+    List<Report> findAllWithCommentsOrderByIdDesc();
 }
 

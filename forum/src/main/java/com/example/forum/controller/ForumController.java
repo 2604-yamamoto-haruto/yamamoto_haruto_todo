@@ -24,27 +24,7 @@ public class ForumController {
     private ReportRepository reportRepository;
 
 
-    @PostMapping("/comment/add")
-    public ModelAndView addComment(@ModelAttribute CommentForm commentForm){
 
-        if (commentForm.getReportId() == null || commentForm.getContent() == null){
-            return new ModelAndView("redirect:/");
-        }
-
-        Report report = reportRepository.findById(commentForm.getReportId()).orElse(null);
-
-        if(report == null){
-            return new ModelAndView();
-        }
-
-        Comment comment = new Comment();
-        comment.setContent(commentForm.getContent());
-        comment.setReport(report);
-
-        commentRepository.save(comment);
-
-        return new ModelAndView("redirect:/");
-    }
     /*
      * 投稿内容表示処理
      */
@@ -53,7 +33,7 @@ public class ForumController {
         ModelAndView mav = new ModelAndView();
         // 投稿を全件取得
         List<ReportForm> contentData = reportService.findAllReport();
-        List<Report> report = reportRepository.findAllWithComments();
+        List<Report> report = reportRepository.findAllWithCommentsOrderByIdDesc();
         // 画面遷移先を指定
         mav.setViewName("/top");
         // 投稿データオブジェクトを保管
@@ -77,6 +57,19 @@ public class ForumController {
         return mav;
     }
 
+    @GetMapping("./")
+    public  ModelAndView dateContent(date start,date end){
+        ModelAndView mav = new ModelAndView();
+        // 日付指定で投稿を全件取得
+        List<ReportForm> contentData = reportService.findAllReport();
+        List<Report> report = reportRepository.findAllWithCommentsOrderByIdDesc();
+        // 画面遷移先を指定
+        mav.setViewName("/top");
+        // 投稿データオブジェクトを保管
+        mav.addObject("contents", contentData);
+        mav.addObject("report", report);
+        return mav;
+    }
     /*
      * 新規投稿処理
      */
@@ -88,10 +81,39 @@ public class ForumController {
         return new ModelAndView("redirect:/");
     }
 
+    @PostMapping("/comment/add")
+    public ModelAndView addComment(@ModelAttribute CommentForm commentForm){
+
+        if (commentForm.getReportId() == null || commentForm.getContent() == null){
+            return new ModelAndView("redirect:/");
+        }
+
+        Report report = reportRepository.findById(commentForm.getReportId()).orElse(null);
+
+        if(report == null){
+            return new ModelAndView();
+        }
+
+        Comment comment = new Comment();
+        comment.setContent(commentForm.getContent());
+        comment.setReport(report);
+
+        commentRepository.save(comment);
+
+        return new ModelAndView("redirect:/");
+    }
     @DeleteMapping("/delete/{id}")
     public ModelAndView deleteContent(@PathVariable Integer id) {
         // 投稿をテーブルに格納
         reportService.deleteReport(id);
+        // rootへリダイレクト
+        return new ModelAndView("redirect:/");
+    }
+
+    @DeleteMapping("/commentDelete/{id}")
+    public ModelAndView deleteComment(@PathVariable Integer id) {
+        // 投稿をテーブルに格納
+        reportService.deleteComment(id);
         // rootへリダイレクト
         return new ModelAndView("redirect:/");
     }
@@ -108,6 +130,14 @@ public class ForumController {
         return mav;
     }
 
+    @GetMapping("/commentEdit/{id}")
+    public ModelAndView editComment(@PathVariable Integer id){
+        ModelAndView mav = new ModelAndView();
+        CommentForm comment = reportService.editComment(id);
+        mav.addObject("formModel", comment);
+        mav.setViewName("/commentEdit");
+        return mav;
+    }
 
     @PutMapping("/update/{id}")
     public ModelAndView updateContent (@PathVariable Integer id,
@@ -116,6 +146,17 @@ public class ForumController {
         report.setId(id);
         // 編集した投稿を更新
         reportService.saveReport(report);
+        // rootへリダイレクト
+        return new ModelAndView("redirect:/");
+    }
+
+    @PutMapping("/commentUpdate/{id}")
+    public ModelAndView updateCmment (@PathVariable Integer id,
+                                       @ModelAttribute("formModel") CommentForm comment) {
+        // UrlParameterのidを更新するentityにセット
+        comment.setReportId(id);
+        // 編集した投稿を更新
+        reportService.saveComment(comment);
         // rootへリダイレクト
         return new ModelAndView("redirect:/");
     }

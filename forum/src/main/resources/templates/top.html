@@ -9,6 +9,15 @@
 <div class="header-contents">
     <h1>匿名掲示板</h1>
 </div>
+<div class="squeeze">
+    <form action="./" method="get">
+        <h4>日付</h4>
+        <input type="date" name="start" value="${start}">
+        ～
+        <input type="date" name="end" value="${end}">
+        <input type="submit" name="絞込" class="button-container">
+    </form>
+</div>
 <div class="main-contents">
     <a href="/new">
         <button class="new-button" type="button">新規投稿</button>
@@ -43,6 +52,19 @@
                 <div th:if="${content.id == report.id}">
                     <p th:text="${comment.content}"></p>
                     <br>
+                    <div class="button-container">
+                        <div class="commentEdit-button">
+                            <a th:href="@{/commentEdit/{id}(id=${comment.id})}">
+                                <input type="hidden" name="reportId" th:value="${content.id}">
+                                <input type="button" value="編集">
+                            </a>
+                        </div>
+                        <div class="commentDelete-button">
+                            <form th:action="@{/commentDelete/{id}(id=${comment.id})}" th:method="delete">
+                                <input type="submit" value="削除">
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
