@@ -8,10 +8,14 @@ import com.example.forum.repository.entity.Comment;
 import com.example.forum.repository.entity.Report;
 import com.example.forum.service.ReportService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 @Controller
@@ -33,7 +37,7 @@ public class ForumController {
         ModelAndView mav = new ModelAndView();
         // 投稿を全件取得
         List<ReportForm> contentData = reportService.findAllReport();
-        List<Report> report = reportRepository.findAllWithCommentsOrderByIdDesc();
+        List<Report> report = reportRepository.findAllWithCommentsOrderByUpdateDateDesc();
         // 画面遷移先を指定
         mav.setViewName("/top");
         // 投稿データオブジェクトを保管
@@ -57,12 +61,18 @@ public class ForumController {
         return mav;
     }
 
-    @GetMapping("./")
-    public  ModelAndView dateContent(date start,date end){
+    @GetMapping("/date")
+    public  ModelAndView dateContent(
+            @RequestParam(value= "startDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(value= "endDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
+        LocalDateTime endDateTime = endDate.atTime(23,59);
+        LocalDateTime startDateTime = endDate.atTime(00,00);
+
+
         ModelAndView mav = new ModelAndView();
         // 日付指定で投稿を全件取得
-        List<ReportForm> contentData = reportService.findAllReport();
-        List<Report> report = reportRepository.findAllWithCommentsOrderByIdDesc();
+        List<Report> contentData = reportRepository.findAllCommentsDateByOrderByUpdateDateDesc(startDateTime,endDateTime);
+        List<Report> report = reportRepository.findAllDateByOrderByUpdateDateDesc(startDateTime,endDateTime);
         // 画面遷移先を指定
         mav.setViewName("/top");
         // 投稿データオブジェクトを保管
@@ -123,6 +133,7 @@ public class ForumController {
         ModelAndView mav = new ModelAndView();
         // 編集する投稿を取得
         ReportForm report = reportService.editReport(id);
+        reportService.saveReport(report);
         // 編集する投稿をセット
         mav.addObject("formModel", report);
         // 画面遷移先を指定
@@ -134,6 +145,7 @@ public class ForumController {
     public ModelAndView editComment(@PathVariable Integer id){
         ModelAndView mav = new ModelAndView();
         CommentForm comment = reportService.editComment(id);
+        reportService.saveComment(comment);
         mav.addObject("formModel", comment);
         mav.setViewName("/commentEdit");
         return mav;
