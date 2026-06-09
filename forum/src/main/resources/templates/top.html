@@ -46,6 +46,7 @@
                 <input type="hidden" name="reportId" th:value="${content.id}">
                 <input type="text" name="content" placeholder="コメント">
                 <button type="submit">送信</button>
+                <div th:if="${session.reportId == content.id}" th:text="${session.tweeterror}"/>
             </form>
             <div th:each="report : ${report}">
             <div th:if="${report != null && report.comments != null}" th:each="comment : ${report.comments}">
