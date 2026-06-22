@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.w3.org/1999/xhtml" xmlns:c="http://www.w3.org/1999/html">
+<head>
+  <meta charset="UTF-8">
+  <link th:href="@{/css/style.css}" rel="styleSheet">
+  <title>TOP</title>
+</head>
+<body>
+<div class="header-contents">
+  <h1>ToDoList</h1>
+</div>
+<div th:text="${session.tweeterror}"></div>
+本日の日付<span th:text="${today}"></span>
+<div class="squeeze">
+  <form action="/add" method="post">
+    <button typeof="submit">新規タスク</button>
+  </form>
+  <form action="/date" method="get">
+    <h4>期限</h4>
+    <input type="date" name="startDate" value="${start}">
+    ～
+    <input type="date" name="endDate" value="${end}">
+
+    ステータス
+    <select name="status">
+      <option value="0">未着手</option>
+      <option value="1">進行中</option>
+      <option value="2">完了</option>
+    </select>
+
+    タスク内容
+    <input typeof="text" name="content">
+    <input type="submit" name="絞込" class="button-container">
+  </form>
+</div>
+<div class="main-contents">
+  <tr>
+    <th>タスク内容</th>
+    <th>ステータス</th>
+    <th>ステータス変更</th>
+    <th>タスク期限</th>
+    <th>編集</th>
+    <th>削除</th>
+  </tr>
+  <tr th:each="todo : ${todos}">
+    <td th:text="${todo.content}"></td>
+    <td>
+      <form th:action="@{/status/update}" method="post">
+        <input type="hidden" name="id" th:value="${todo.id}">
+        <select name="status">
+          <option value="0">未着手</option>
+          <option value="1">進行中</option>
+          <option value="2">完了</option>
+        </select>
+        <button type="submit">
+          変更
+        </button>
+      </form>
+    </td>
+    <td th:text="${todo.limit}"></td>
+    <td>
+      <a th:href="@{/edit/{id}(id=${todo.id})}">
+        編集
+      </a>
+    </td>
+    <td>
+      <a th:href="@{/delete/{id}(id=${todo.id})}">
+        削除
+      </a>
+    </td>
+    <td></td>
+  </tr>
+</div>
+
+
+  <table>
+  </table>
+</div>
+</div>
+</body>
+</html>
+

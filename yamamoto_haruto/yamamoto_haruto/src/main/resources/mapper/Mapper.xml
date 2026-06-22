@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.yamamoto_haruto.mapper.TodoMapper">
+    <select id="findAll" resultType="com.example.yamamoto_haruto.repository.entity.Todo">
+        Select *
+        FROM tasks
+    </select>
+    <insert id="insertTodo">
+        INSERT INTO todo(
+        content,
+        status,
+        limit_date
+        ) VALUES (
+        #{content},
+        #{status},
+        #{limitDate}
+        )
+    </insert>
+    <delete id="deleteTodo">
+        DELETE FROM todo
+        WHERE id = #{id}
+    </delete>
+    <update id="updateTodo">
+        UPDATE todo
+        SET status = #{status},
+        update_date = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+    <select id="findAllTodoTime" resultType="com.example.yamamoto_haruto.repository.entity.Todo">
+        select  *
+        FROM REPORT
+        WHERE updateDate &gt;= #{startDate}
+        AND updateDate &lt; #{endDate}
+        ORDER BY updateDate Desc
+    </select>
+</mapper>
