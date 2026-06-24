@@ -1,20 +1,21 @@
 package com.example.yamamoto_haruto.repository.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.web.bind.annotation.ResponseStatus;
 
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "todo")
-@Getter
-@Setter
+@Data
 public class Todo {
     @Id
     @Column
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Integer id;
 
     @Column
     private String content;
@@ -26,7 +27,8 @@ public class Todo {
     public void preUpdate(){
         this.updateDate = LocalDateTime.now();
     }
-    @Column
+    @Column(name = "limitDate")
     private LocalDateTime limitDate;
-
+    @Column
+    private Integer status;
 }

@@ -9,7 +9,7 @@
 <div class="header-contents">
   <h1>ToDoList</h1>
 </div>
-<div th:text="${session.tweeterror}"></div>
+<div th:text="${session.todoerror}"/>
 本日の日付<span th:text="${today}"></span>
 <div class="squeeze">
   <form action="/add" method="post">
@@ -17,15 +17,17 @@
   </form>
   <form action="/date" method="get">
     <h4>期限</h4>
-    <input type="date" name="startDate" value="${start}">
+    <input type="date" name="startDate" th:value="${start}">
     ～
-    <input type="date" name="endDate" value="${end}">
+    <input type="date" name="endDate" th:value="${end}">
 
     ステータス
     <select name="status">
+      <option value=""></option>
       <option value="0">未着手</option>
       <option value="1">進行中</option>
-      <option value="2">完了</option>
+      <option value="2">ステイ中</option>
+      <option value="3">完了</option>
     </select>
 
     タスク内容
@@ -34,44 +36,48 @@
   </form>
 </div>
 <div class="main-contents">
-  <tr>
-    <th>タスク内容</th>
-    <th>ステータス</th>
-    <th>ステータス変更</th>
-    <th>タスク期限</th>
-    <th>編集</th>
-    <th>削除</th>
-  </tr>
-  <tr th:each="todo : ${todos}">
-    <td th:text="${todo.content}"></td>
-    <td>
-      <form th:action="@{/status/update}" method="post">
-        <input type="hidden" name="id" th:value="${todo.id}">
-        <select name="status">
-          <option value="0">未着手</option>
-          <option value="1">進行中</option>
-          <option value="2">完了</option>
-        </select>
-        <button type="submit">
-          変更
-        </button>
-      </form>
-    </td>
-    <td th:text="${todo.limit}"></td>
-    <td>
-      <a th:href="@{/edit/{id}(id=${todo.id})}">
-        編集
-      </a>
-    </td>
-    <td>
-      <a th:href="@{/delete/{id}(id=${todo.id})}">
-        削除
-      </a>
-    </td>
-    <td></td>
-  </tr>
+  <table>
+    <thead>
+    <tr>
+      <th>タスク内容</th>
+      <th>ステータス変更</th>
+      <th>タスク期限</th>
+      <th>編集</th>
+      <th>削除</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="todo : ${todo}">
+      <td th:text="${todo.content}"></td>
+      <td>
+        <div class="status">
+          <form th:action="@{/status/update/{id}(id=${todo.id})}" method="post">
+            <input type="hidden" name="id" th:value="${todo.id}">
+            <select name="status">
+              <option value="0" th:selected="${todo.status == 0}">未着手</option>
+              <option value="1" th:selected="${todo.status == 1}">進行中</option>
+              <option value="2" th:selected="${todo.status == 2}">ステイ中</option>
+              <option value="3" th:selected="${todo.status == 3}">完了</option>
+            </select>
+            <button type="submit">変更</button>
+          </form>
+        </div>
+      </td>
+      <td th:text="${#temporals.format(todo.limitDate, 'yyyy/MM/dd')}"
+          th:classappend="${todo.limitDate != null} ?
+                    (${todo.limitDate.toLocalDate().isBefore(today) || todo.limitDate.toLocalDate().isEqual(today)} ? 'date-red' : 'date-yellow') : ''">
+      </td>
+      <td>
+        <a th:href="@{/edit/{id}(id=${todo.id})}">編集</a>
+      </td>
+      <td>
+        <a th:href="@{/delete/{id}(id=${todo.id})}"
+           th:onclick="return confirm('本当に削除しますか？');">削除</a>
+      </td>
+    </tr>
+    </tbody>
+  </table>
 </div>
-
 
   <table>
   </table>

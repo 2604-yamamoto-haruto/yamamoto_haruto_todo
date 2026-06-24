@@ -3,6 +3,7 @@ package com.example.yamamoto_haruto.controller.form;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -11,10 +12,11 @@ import java.util.Date;
 @Setter
 @Data
 public class TodoForm {
-    private LocalDateTime Date;
     private Integer id;
-    private LocalDateTime updateDate;
-    private LocalDateTime limitDate;
     private String content;
-    private String status;
+    private Integer status = 0;
+    private String limitDate;
+    private LocalDateTime updateDate;
+
+
 }

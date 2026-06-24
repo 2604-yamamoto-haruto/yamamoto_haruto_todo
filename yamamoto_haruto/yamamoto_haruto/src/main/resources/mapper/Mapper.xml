@@ -4,35 +4,59 @@
 
 <mapper namespace="com.example.yamamoto_haruto.mapper.TodoMapper">
     <select id="findAll" resultType="com.example.yamamoto_haruto.repository.entity.Todo">
-        Select *
+        SELECT
+        id,
+        content,
+        status,
+        update_date AS updateDate,
+        limit_date AS limitDate
         FROM tasks
     </select>
     <insert id="insertTodo">
-        INSERT INTO todo(
+        INSERT INTO tasks(
         content,
         status,
         limit_date
         ) VALUES (
         #{content},
-        #{status},
+        0,
         #{limitDate}
         )
     </insert>
     <delete id="deleteTodo">
-        DELETE FROM todo
+        DELETE FROM tasks
         WHERE id = #{id}
     </delete>
     <update id="updateTodo">
-        UPDATE todo
-        SET status = #{status},
+        UPDATE tasks
+        SET
+        status = #{status},
         update_date = CURRENT_TIMESTAMP
         WHERE id = #{id}
     </update>
     <select id="findAllTodoTime" resultType="com.example.yamamoto_haruto.repository.entity.Todo">
         select  *
-        FROM REPORT
-        WHERE updateDate &gt;= #{startDate}
-        AND updateDate &lt; #{endDate}
-        ORDER BY updateDate Desc
+        FROM tasks
+        WHERE limit_date >= #{startDate}
+        AND limit_date &lt; #{endDate}
+        <if test="content != null and content != ''">
+            AND content LIKE CONCAT('%', #{content}, '%')
+        </if>
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY limit_date Asc
     </select>
+    <select id="findById">
+        select *
+        FROM tasks
+        WHERE id = #{id}
+    </select>
+    <update id="updateTodoContent">
+        UPDATE  tasks
+        set  content = #{content},
+        limit_date = #{limitDate},
+        update_date = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
 </mapper>
