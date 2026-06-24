@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+
+<mapper namespace="com.example.forum.mapper.ReportMapper">
+    <resultMap id="commentMap" type="com.example.forum.repository.entity.Comment">
+        <id property="id" column="id"/>
+        <result property="reportId" column="report_id"/>
+        <result property="content" column="content"/>
+    </resultMap>
+    <select id="findAll" resultType="com.example.forum.repository.entity.Report" >
+        SELECT * FROM REPORT
+        ORDER BY updateDate DESC
+    </select>
+    <select id="findAllComment" resultMap="commentMap">
+        SELECT * FROM COMMENTS
+        ORDER BY updateDate DESC
+    </select>
+
+    <insert id="insertReport">
+        <selectKey keyProperty="id" resultType="int" order="BEFORE">
+            SELECT REPORT_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        insert into REPORT(
+        id,
+        content,
+        updateDate
+        ) VALUES (
+        #{id},
+        #{content},
+        CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <insert id="insertComment">
+        <selectKey keyProperty="id" resultType="int" order="BEFORE">
+            SELECT COMMENTS_SEQ.NEXTVAL FROM DUAL
+        </selectKey>
+        insert into COMMENTS(
+        id,
+        content,
+        report_id,
+        updateDate
+        ) VALUES (
+        #{id},
+        #{content},
+        #{reportId},
+        CURRENT_TIMESTAMP
+        )
+    </insert>
+
+    <delete id="deleteReport" parameterType="Integer">
+        delete from REPORT
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteComment" parameterType="Integer">
+        delete from COMMENTS
+        where id = #{id}
+    </delete>
+
+    <select id="findAllReportTime" resultType="com.example.forum.repository.entity.Report">
+        select  *
+        FROM REPORT
+        WHERE updateDate &gt;= #{startDate}
+          AND updateDate &lt; #{endDate}
+        ORDER BY updateDate Desc
+    </select>
+
+    <select id="findAllCommentTime" resultType="com.example.forum.repository.entity.Comment">
+        select  *
+        FROM REPORT
+        WHERE updateDate &gt;= #{startDate}
+          AND updateDate &lt; #{endDate}
+        ORDER BY updateDate Desc
+    </select>
+
+    <select id="findByReportId">
+        select *
+        FROM REPORT
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByCommentId">
+        select *
+        FROM COMMENTS
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateReport">
+        UPDATE  REPORT
+        set  content = #{content},
+             updateDate = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+    <update id="updateComment">
+        UPDATE  COMMENTS
+        set  content = #{content},
+             updateDate = CURRENT_TIMESTAMP
+        WHERE id = #{id}
+    </update>
+
+</mapper>

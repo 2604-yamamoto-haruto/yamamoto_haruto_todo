@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.forum.mapper.ReportMapper">
+    <select id="findAll">
+        SELECT * FROM report;
+    </select>
+    <select id="findAllComment">
+        SELECT * FROM comment;
+    </select>
+
+    <insert id="insertReport" useGeneratedKeys="true" keyProperty="id">
+        insert into report(
+            content,
+            updateDate
+        ) VALUES (
+            #{content},
+            #{updateDate}
+        )
+    </insert>
+
+    <insert id="insertComment" useGeneratedKeys="true" keyProperty="id">
+        insert  into  comment (
+            content,
+            updateDate,
+        ) VALUES (
+            #{content},
+            #{updateDate}
+
+        )
+    </insert>
+
+    <delete id="deleteReport" parameterType="Integer">
+        delete from report
+        where id = #{id}
+    </delete>
+
+    <delete id="deleteComment" parameterType="Integer">
+        delete from comment
+        where id = #{id}
+    </delete>
+
+    <select id="findAllReportTime" resultType="Report">
+        select  *
+        FROM report
+        WHERE updateDate &gt;= #{startDate}
+          AND updateDate &lt; #{endDate}
+        ORDER BY updateDate Desc
+    </select>
+
+    <select id="findAllCommentTime" resultType="Comment">
+        select  *
+        FROM report
+        WHERE updateDate &gt;= #{startDate}
+        AND updateDate &lt; #{endDate}
+        ORDER BY updateDate Desc
+    </select>
+
+    <select id="findByReportId">
+            select *
+            FROM report
+            WHERE id == #{id}
+    </select>
+
+    <select id="findByCommentId">
+        select *
+        FROM comment
+        WHERE id == #{id}
+    </select>
+
+</mapper>
